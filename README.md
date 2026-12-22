@@ -1,14 +1,23 @@
-
-
 # Visual Context Foundation Models: Monocular Depth Estimation & Zero-Shot Anomaly Detection
 
 This repository explores the practical deployment of state-of-the-art vision foundation models for downstream tasks without explicit supervised fine-tuning. The project is split into two major computer vision tracks:
 1. **Monocular Depth Estimation** using `Depth-Anything-V2-Small` on the NYU-Depth-v2 dataset.
 2. **Unsupervised Zero-Shot Anomaly Detection** using frozen `DINOv2-Small` patch embeddings on the MVTec-AD industrial dataset.
 
+### Results at a glance
+
+| Track | Result | Status |
+| --- | --- | --- |
+| Anomaly detection (MVTec-AD, 3 of 15 categories) | Mean image-level AUROC **0.9767** | Valid, see [limitations](#limitations) |
+| Depth estimation (NYU-Depth-v2, 100 images) | AbsRel 1.4624 | **Not valid:** the model received black images, see [known issue](#known-issue-the-depth-model-received-black-images) |
+
+"Zero-shot" here means that no defective examples and no fine-tuning are used. The method still needs 209 to 245 images of good products per category.
+
 ---
 
-## 🌍 Real-World Applications
+## 🌍 Potential Applications
+
+These are areas where such models can be useful. None of them was tested in this repository.
 
 ### 1. Monocular Depth Estimation (`Depth-Anything-V2`)
 
@@ -65,15 +74,33 @@ abs_rel = np.mean(np.abs(aligned_pred_valid - gt_valid) / gt_valid)
 * **Computation Device:** CUDA (`Tesla T4` / Cloud GPU)
 * **Dataset Split Used:** 100 validation images
 * **Total Inference Time:** 2.3627 seconds
-* **Runtime Per Image:** 0.0236 seconds (Highly optimized for real-time tracking)
-* **Mean Absolute Relative Error (AbsRel):** 1.4624
+* **Runtime Per Image:** 0.0236 seconds (preliminary: measured without `torch.cuda.synchronize()`, so the real time can be longer)
+* **Mean Absolute Relative Error (AbsRel):** 1.4624 (**not a measure of the model's quality**, see the known issue below)
 
 #### Visual Output Analysis
 
-![alt text](photos/image.png)
+![RGB input, predicted depth and sensor depth for five NYU-Depth-v2 images. All five inputs are black.](photos/image.png)
 
 
-* **Observation:** The visualization highlights a stark contrast between predictions and raw physical data. While the hardware sensor map contains heavy visual "holes" (rendered as empty black areas) due to sensor boundaries or reflections, the foundation model constructs a continuous, structurally smooth, dense depth representation across the entire grid layout.
+#### Known issue: the depth model received black images
+
+The "RGB Input" column above is black, and this is not a plotting problem. The dataset stores colours as `float32` values from 0 to 1. The notebook converts them with `.astype(np.uint8)`, which rounds almost every value down to 0. In the saved figure the brightest input pixel is 1 out of 255.
+
+This means:
+
+* The smooth bright shape in the "Aligned Predicted Depth" column is what the model produces for an empty image. It does not describe the room.
+* AbsRel 1.4624 is the error for black inputs. The real quality of `Depth-Anything-V2-Small` on this data has not been measured here yet.
+
+The fix is to scale the colours before the conversion, in both the evaluation cell and the visualization cell:
+
+```python
+image_u8 = (image_np.transpose(1, 2, 0) * 255).clip(0, 255).round().astype(np.uint8)
+image_pil = Image.fromarray(image_u8)
+```
+
+The notebook has not been changed or re-run with this fix, so the figure and the numbers above are still the original ones. A new evaluation should also align both scale and shift, because `Depth-Anything-V2` predicts relative inverse depth.
+
+White areas in the "Hardware Ground Truth" column are pixels where the sensor has no reading.
 
 ---
 
@@ -122,14 +149,29 @@ image_score = torch.max(min_patch_distances).item()
 #### Defect Map Visualization
 
 
-![alt text](photos/image-1.png)
+![Photo, distance heatmap and true defect mask for nine MVTec-AD test images](photos/image-1.png)
+
+**How to read the heatmaps:** each map is scaled to its own minimum and maximum. Red marks the most unusual place in that image, not a defect, so good products also show some red. The decision uses the raw image score, not the colour.
+
+In 5 of these 6 defective examples the hottest point lies inside the true defect mask. In the first transistor example it does not.
+
 ---
 
 ## 📈 Engineering Insights & Key Findings
 
-1. **Self-Supervised Feature Robustness:** The frozen representations within `DINOv2` natively comprehend complex edge profiles, textures, and structural semantics without requiring a single negative (defective) sample during system initialization. This delivers flawless results (`AUROC: 1.0000`) on uniform texture distributions (Leather) and stable contours (Bottle).
-2. **Impact of Structural Complexity on Anomaly Heatmaps:** The performance dip on the *Transistor* split (`0.9300`) highlights an architectural tradeoff. Because the transistor resides on a copper grid background with repetitive holes and changing shadow perspectives, small physical misalignments translate into localized feature variations. Since the system calculates an exact nearest-neighbor distance map, these subtle nominal shifts register as minor noise within the final distance heatmap.
-3. **Inference Latency Advantage:** By passing the heavy burden of spatial feature extraction onto pre-trained transformer pipelines and keeping weights entirely frozen, execution remains highly parallelized. Running inference at an average of **~23.6 milliseconds per image** for depth pipelines maps out a clear path for production-grade embedding search deployment.
+1. **Self-Supervised Feature Robustness:** The frozen representations within `DINOv2` natively comprehend complex edge profiles, textures, and structural semantics without requiring a single negative (defective) sample during system initialization. On Leather (124 test images) and Bottle (83 test images) every defective image scored higher than every good one (`AUROC: 1.0000`).
+2. **Impact of Structural Complexity on Anomaly Heatmaps:** The performance dip on the *Transistor* split (`0.9300`) may reflect the more complex scene. Because the transistor resides on a copper grid background with repetitive holes and changing shadow perspectives, small physical misalignments can change the local features and add noise to the distance heatmap. This explanation was not tested separately.
+3. **Look at the Model's Input First:** The depth pipeline ran without a single error message and produced smooth, convincing maps from black images. Only the input column of the figure revealed the problem.
+
+---
+
+## Limitations
+
+* **Three categories only.** MVTec-AD has 15 categories. Leather, Bottle and Transistor do not show how the method works on the other 12.
+* **No confidence intervals.** The test sets have 83 to 124 images, and each result comes from one run.
+* **Image-level score only.** AUROC measures how well good and defective images are separated. The accuracy of defect localization was not measured.
+* **The edges are not inspected.** The `DINOv2` processor resizes the image to 256 pixels and keeps the central 224 x 224, about 77% of the area. The heatmap is then stretched over the full image, so it is slightly enlarged compared with the photo.
+* **No decision threshold.** AUROC does not depend on a threshold. A real production line would have to choose one.
 
 ---
 
@@ -138,8 +180,8 @@ image_score = torch.max(min_patch_distances).item()
 
 1. **Clone the repository:**
 ```bash
-git clone <your-repository-url>
-cd <your-repository-name>
+git clone https://github.com/artyz1200-hub/depth-estimation-anomaly-detection.git
+cd depth-estimation-anomaly-detection
 
 ```
 
@@ -158,10 +200,13 @@ jupyter notebook
 ```
 
 
-Open the notebook file and execute the cells sequentially. (Note: Running on a **CUDA-enabled GPU** is highly recommended for faster feature extraction).
+Open `visual_context_applications.ipynb` and execute the cells sequentially. (Note: Running on a **CUDA-enabled GPU** is highly recommended for faster feature extraction).
 
 ---
 
+## 📄 Data, Models & Licenses
 
-
-
+* **Code:** MIT, see [LICENSE](LICENSE).
+* **[MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad):** Bergmann et al., CVPR 2019 and IJCV 2021. License: CC BY-NC-SA 4.0, non-commercial use only. The product photos in `photos/image-1.png` come from this dataset.
+* **[NYU Depth V2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2):** Silberman et al., ECCV 2012, loaded from the [`tanganke/nyuv2`](https://huggingface.co/datasets/tanganke/nyuv2) copy. Please check its terms before you reuse the data.
+* **Models:** [`Depth-Anything-V2-Small`](https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf) and [`DINOv2-Small`](https://huggingface.co/facebook/dinov2-small), both Apache 2.0.

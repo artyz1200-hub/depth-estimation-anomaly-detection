@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inspect the Inspector</title>
+<meta name="description" content="A machine finds broken parts after seeing only good ones. Then we inspect the machine.">
+<meta property="og:title" content="Inspect the Inspector">
+<meta property="og:description" content="A machine finds broken parts after seeing only good ones. Then we inspect the machine.">
+<meta property="og:image" content="https://artyz1200-hub.github.io/depth-estimation-anomaly-detection/presentation/cover.jpg">
+<meta name="theme-color" content="#c9d3ce">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23c9d3ce'/%3E%3Cpath d='M7 7l18 18M25 7L7 25' stroke='%23ad1f1b' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9"/>
+    <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 4.9"/>
+    <feComposite in="d" operator="in"/>
+  </filter>
+</svg>
+<main id="deck" aria-label="Presentation">
+
+<section class="scene bench" id="s1" aria-label="Good or broken?">
+  <div class="board">
+    <div class="part print"><img src="img/transistor_1.jpg" alt="A black transistor with three metal legs on a copper board. The left leg ends above its hole.">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100"/></svg></div>
+    <div class="say when w0"><h1>Good or broken?</h1></div>
+    <div class="say when w1"><h1>Broken.</h1><p>One leg misses its hole.</p></div>
+    <div class="say when w2"><h1>Could a machine know?</h1><p>Nobody ever showed it a broken one.</p></div>
+    <svg class="string" viewBox="0 0 200 60" aria-hidden="true"><path d="M0 6C60 60 120 50 194 26" fill="none" stroke="#fbfbf8" stroke-width="5"/></svg>
+    <div class="tag"><div class="you">You<span class="mark"></span></div><div class="truth">Truth<span class="ink no">Reject</span></div></div>
+    <button class="stamp blue" type="button" data-say="OK" data-ink="ok" aria-label="Stamp it OK"><svg viewBox="0 0 250 232" aria-hidden="true"><circle cx="125" cy="42" r="40" fill="#8a5a33"/><circle cx="113" cy="30" r="13" fill="#b98556"/><path d="M106 76h38l12 66H94z" fill="#6f4526"/><rect x="24" y="138" width="202" height="76" rx="8" fill="currentColor"/><rect x="32" y="214" width="186" height="14" fill="#14181a"/><text x="125" y="193">OK</text></svg></button>
+    <button class="stamp red" type="button" data-say="Reject" data-ink="no" aria-label="Stamp it Reject"><svg viewBox="0 0 250 232" aria-hidden="true"><circle cx="125" cy="42" r="40" fill="#8a5a33"/><circle cx="113" cy="30" r="13" fill="#b98556"/><path d="M106 76h38l12 66H94z" fill="#6f4526"/><rect x="24" y="138" width="202" height="76" rx="8" fill="currentColor"/><rect x="32" y="214" width="186" height="14" fill="#14181a"/><text x="125" y="193">Reject</text></svg></button>
+    <div class="card when w2"><b>Inspect the Inspector</b>A project by Artur Zavistovskyi</div>
+    <p class="cap credit">Photo: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC BY-NC-SA 4.0. The ring follows the dataset's defect mark.</p>
+  </div>
+  <aside class="note" data-sec="40">Look at this part for a moment. Would you let it leave the factory? One leg misses its hole, so it is broken. You knew what to look for. Now imagine a machine that has never seen a broken part.</aside>
+</section>
+
+<section class="scene" id="s2" aria-label="Your shift: find the broken ones">
+  <div class="board">
+    <div class="say when w0"><h2>Your shift. Mark the broken ones.</h2></div>
+    <div class="say when w1"><h2>Six of nine were broken.</h2></div>
+    <div class="cards"></div>
+    <p class="score when w1"></p>
+    <p class="cap credit">Photos: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC BY-NC-SA 4.0. Rings follow the dataset's defect marks.</p>
+  </div>
+  <aside class="note" data-sec="40">Now it is your shift. Which of these nine parts would you stop? Take a few seconds. Six of them were broken. It is not easy, and an inspector does this all day.</aside>
+</section>
+
+<section class="scene" id="s3" aria-label="It learned from zero broken parts">
+  <div class="board">
+    <canvas role="img" aria-label="667 small slips in three groups: leather, bottles and transistors. The tray for broken parts is empty."></canvas>
+    <div class="say when w0"><h2>How do you teach “broken” with no examples?</h2></div>
+    <div class="say when w1"><h2>Teach it “good” instead.</h2><p><b data-n="train|int"></b> photos of good parts. None of broken ones.</p></div>
+    <div class="tray"><b>Broken</b><span>empty</span></div>
+    <p class="group g0 when w1"><b data-n="categories.leather.train|int"></b> leather</p>
+    <p class="group g1 when w1"><b data-n="categories.bottle.train|int"></b> bottles</p>
+    <p class="group g2 when w1"><b data-n="categories.transistor.train|int"></b> transistors</p>
+    <p class="cap credit when w1">One slip is one training photo.</p>
+  </div>
+  <aside class="note" data-sec="30">Factories try not to make broken parts, so examples are rare. This tray is empty. The project turns the question around. It shows the machine only good parts, and it trains nothing new. An existing model, DINOv2, describes the photos, and the project keeps the descriptions.</aside>
+</section>
+
+<section class="scene" id="s4" aria-label="Every square looks for its twin">
+  <div class="board">
+    <div class="say when w0"><h2>Cut a new photo into <span data-n="squares|int"></span> squares.</h2></div>
+    <div class="say when w1"><h2>Every square looks for its twin.</h2></div>
+    <div class="say when w2"><h2>These found no twin.</h2></div>
+    <div class="print new"><img src="img/leather_1.jpg" alt="Brown leather with a fold in the middle"></div>
+    <div class="print old"><img src="img/leather_good.jpg" alt="Brown leather without damage"></div>
+    <canvas aria-hidden="true"></canvas>
+    <p class="under l">New photo</p><p class="under r">Good photos in memory</p>
+    <p class="cap credit">The threads are a drawing of the idea, not real matches. Photos: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC BY-NC-SA 4.0.</p>
+  </div>
+  <aside class="note" data-sec="35">Here is how it works. A new photo becomes 256 squares. Each square looks for a twin in the good photos. Most of them find one. The squares on the fold do not. The threads are only a drawing, but the loose squares are the ones the model really scored highest.</aside>
+</section>
+
+<section class="scene" id="s5" aria-label="What does not fit stands up">
+  <div class="board">
+    <img class="src" src="img/bottle_1.jpg" alt="">
+    <canvas tabindex="0" role="img" aria-label="Photo of a bottle from above with a cord inside. Each of 256 squares rises by its distance from the nearest good square. The cord rises highest. Arrow keys turn the picture."></canvas>
+    <div class="say when w0"><h2>It has only seen good bottles.</h2><p><b data-n="categories.bottle.train|int"></b> photos of them. This one is new.</p></div>
+    <div class="say when w1"><h2>What does not fit stands up.</h2><p>Each square looks for its closest match in the good photos.</p></div>
+    <div class="say when w2"><h2>You set the limit.</h2><p>White line: the defect, marked by people.</p></div>
+    <div class="key when w1"><i></i><span><span>close match</span><span>poor match</span></span></div>
+    <div class="gate when w2">
+      <label for="gate"><span>catch more</span><span>catch less</span></label>
+      <input id="gate" type="range" min="5" max="100" value="70">
+      <p class="caught"></p>
+    </div>
+    <p class="cap credit"><span class="when w12">Height is relative to this photo only. Drag the picture to turn it.</span>Photo: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC BY-NC-SA 4.0.</p>
+  </div>
+  <aside class="note" data-sec="45">The machine has seen only good bottles. It cuts the new photo into 256 squares and looks for the closest match for each one. A square without a match stands up. Now we lower a limit and catch the tall ones. The cord stands out, and nobody told the machine what a cord is.</aside>
+</section>
+
+<section class="scene" id="s6" aria-label="Two perfect scores and one that is not">
+  <div class="board">
+    <div class="say when w0"><h2>Do broken parts score higher?</h2></div>
+    <div class="say when w1"><h2>Always, for two of three.</h2></div>
+    <div class="row leather"><img src="img/leather_1.jpg" alt=""><h3>Leather</h3><div class="rule"><i></i></div><p class="when w1"><b data-n="categories.leather.percent|%"></b><span class="cap"><span data-n="categories.leather.test|int"></span> test photos</span></p></div>
+    <div class="row bottle"><img src="img/bottle_1.jpg" alt=""><h3>Bottle</h3><div class="rule"><i></i></div><p class="when w1"><b data-n="categories.bottle.percent|%"></b><span class="cap"><span data-n="categories.bottle.test|int"></span> test photos</span></p></div>
+    <div class="row transistor"><img src="img/transistor_2.jpg" alt=""><h3>Transistor</h3><div class="rule"><i></i></div><p class="when w1"><b data-n="categories.transistor.percent|%"></b><span class="cap"><span data-n="categories.transistor.test|int"></span> test photos</span></p></div>
+    <p class="ends"><span>coin flip</span><span>always</span></p>
+    <p class="cap credit">Share of broken and good pairs in the right order (image-level AUROC). One run, no confidence interval. Photos: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC BY-NC-SA 4.0.</p>
+  </div>
+  <aside class="note" data-sec="35">How good is it? Take one broken part and one good part. Does the broken one get the higher score? For leather and bottles, yes, every time. For transistors, in about nine of ten pairs. These are small test sets and only one run.</aside>
+</section>
+
+<section class="scene" id="s7" aria-label="The machine pointed at the wrong place">
+  <div class="board">
+    <canvas tabindex="0" role="img" aria-label="The transistor from the first scene. The tallest square is near the middle leg. The bad leg on the left stays low. Arrow keys turn the picture."></canvas>
+    <span class="pin peak when w1">tallest square</span><span class="pin real when w1">real defect</span>
+    <div class="say when w0"><h2>Remember this one?</h2></div>
+    <div class="say when w1"><h2>You saw the bad leg. The machine looked elsewhere.</h2><p>One of six broken examples. In the other five, it pointed at the defect.</p></div>
+    <p class="cap credit">Drag the picture to turn it. Photo: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC&nbsp;BY-NC-SA&nbsp;4.0.</p>
+  </div>
+  <aside class="note" data-sec="30">This is the transistor from the beginning. The bad leg is on the left. But the tallest square is near the middle leg. So the machine can call a part strange for the wrong reason. In our other five broken examples it did point at the defect.</aside>
+</section>
+
+<section class="scene" id="s8" aria-label="The messy one is good">
+  <div class="board">
+    <div class="say when w0"><h2>Two maps. Which part is broken?</h2></div>
+    <div class="say when w1"><h2>The messy one is good.</h2></div>
+    <canvas class="a" role="img" aria-label="Map of a good transistor: many tall squares everywhere"></canvas>
+    <canvas class="b" role="img" aria-label="Map of a broken transistor: flat, with one tall square at the bad leg"></canvas>
+    <span class="ink ok when w1">Good</span><span class="ink no when w1">Broken</span>
+    <p class="why when w1">Each map is stretched to its own highest point. Red means “oddest place here”, not “broken”.</p>
+    <p class="cap credit">Photos: <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, CC BY-NC-SA 4.0.</p>
+  </div>
+  <aside class="note" data-sec="35">Two transistors, two maps. Which one is broken? Most people choose the left one. But the left one is good. Every map is stretched to its own maximum, so every map has some red. The colour shows where to look. It does not give the answer.</aside>
+</section>
+
+<section class="scene" id="s9" aria-label="Five rooms, one glow">
+  <div class="board">
+    <div class="say when w0"><h2>Next report: how far is the wall?</h2><p>A second model draws depth. Bright means far.</p></div>
+    <div class="say when w1"><h2>Five rooms. The same glow.</h2></div>
+    <div class="deal"><div class="print d1"><img src="img/depth_1.jpg" alt="Depth map 1: a glowing oval on black"></div><div class="print d2"><img src="img/depth_2.jpg" alt="Depth map 2: a glowing oval on black"></div><div class="print d3"><img src="img/depth_3.jpg" alt="Depth map 3: a glowing oval on black"></div><div class="print d4"><img src="img/depth_4.jpg" alt="Depth map 4: a glowing oval on black"></div><div class="print d5"><img src="img/depth_5.jpg" alt="Depth map 5: a glowing oval on black"></div></div>
+    <p class="cap credit">Output of Depth Anything V2 Small in this project.</p>
+  </div>
+  <aside class="note" data-sec="25">The project has a second part. Another model looks at one photo and draws depth. Bright means far away. These are five different rooms. Look at them for a moment. Something is strange.</aside>
+</section>
+
+<section class="scene" id="s10" aria-label="The photo was black">
+  <div class="board">
+    <div class="say when w0"><h2>This report is wrong by <span data-n="depth.percent|%"></span>.</h2><p>A model guessed depth from single photos. Average error, <span data-n="depth.images|int"></span> photos.</p></div>
+    <div class="say when w1"><h2>This is the photo we gave it.</h2></div>
+    <div class="say when w2"><h2>More light does not help. The room is gone.</h2></div>
+    <div class="print drawn"><img src="img/depth_4.jpg" alt="A smooth glowing oval on black: the depth the model drew"></div>
+    <p class="under" style="left:130px">What the model drew</p>
+    <div class="flip"><div class="turn">
+      <div class="back"><b>Input photo</b>face down</div>
+      <div class="print front"><canvas role="img" aria-label="The input photo. It is black."></canvas></div>
+    </div></div>
+    <p class="under in when w01" style="left:1010px">What it was given</p>
+    <span class="ink reject" aria-hidden="true">Reject</span>
+    <div class="lamp when w2"><label for="lamp">Brightness</label><input id="lamp" type="range" min="0" max="100" value="0"><span class="gain"></span></div>
+    <p class="cap specks when w2">Only specks are left. Their value: <span data-n="depth.brightest|int"></span> of 255.</p>
+  </div>
+  <aside class="note" data-sec="50">The average error of this report is very large. Before we blame the model, let us turn over the photo. It is black. We can make it 255 times brighter, and there is still no room in it. One line of our code removed the picture, and the model answered anyway.</aside>
+</section>
+
+<section class="scene" id="s11" aria-label="One line turned off the light">
+  <div class="board">
+    <div class="say when w0"><h2>One line turned off the light.</h2></div>
+    <div class="say big when w1"><h2>Look at the input before you judge the answer.</h2></div>
+    <div class="chips when w0">
+      <div class="chip c0"><i></i><b></b><span>in the file</span></div>
+      <div class="chip c1"><i></i><b></b><span>after our line</span><code>x.astype(uint8)</code></div>
+      <div class="chip c2"><i></i><b></b><span>after the fix</span><code>(x * 255).astype(uint8)</code></div>
+    </div>
+    <div class="dim when w0"><label for="pixel">One pixel</label><input id="pixel" type="range" min="0" max="100" value="80"></div>
+    <ul class="when w1"><li>Show one input on the screen.</li><li>Check its smallest and largest value.</li><li>Do not wait for an error message. We got none.</li></ul>
+    <p class="cap credit when w0">Code shortened. The fix is not run yet, so the real depth quality is unknown.</p>
+  </div>
+  <aside class="note" data-sec="40">Why was it black? The file stores light from zero to one. Our line kept only whole numbers, so 0.8 became 0. There was no error message. If you use any model, take one minute and look at what goes in.</aside>
+</section>
+
+<section class="scene" id="s12" aria-label="What we sign and what we do not">
+  <div class="board">
+    <div class="say when w0"><h2>What we can sign.</h2></div>
+    <div class="say when w1"><h2>And what we cannot.</h2></div>
+    <div class="sheet signed"><p>Broken parts almost always score above good ones.</p><p class="small">Three part types, <span data-n="test|int"></span> test photos, one run.</p><span class="ink ok">Signed</span></div>
+    <ul class="open when w1">
+      <li>Depth quality</li>
+      <li>The other <span data-n="other_types|int"></span> part types</li>
+      <li>How exactly it finds the spot</li>
+      <li>The outer <span data-n="unseen|%"></span> of each photo, never inspected</li>
+    </ul>
+    <p class="under when w1">Not measured</p>
+  </div>
+  <aside class="note" data-sec="30">So what can we sign? On three types of parts, the score separates broken from good very well. The dashed list is open. We did not measure depth, the other twelve types, or the exact place of a defect. And the model never sees the edges of a photo.</aside>
+</section>
+
+<section class="scene bench" id="s13" aria-label="One defect found: ours">
+  <div class="board">
+    <div class="part print"><div class="black" role="img" aria-label="The black photo"></div>
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="100"/></svg></div>
+    <div class="say when w0"><h1>Good or broken?</h1></div>
+    <div class="say when w1"><h1>One defect found. Ours.</h1></div>
+    <svg class="string" viewBox="0 0 200 60" aria-hidden="true"><path d="M0 6C60 60 120 50 194 26" fill="none" stroke="#fbfbf8" stroke-width="5"/></svg>
+    <div class="tag"><div class="you">You<span class="mark"></span></div><div class="truth">Truth<span class="ink no">Reject</span></div></div>
+    <button class="stamp blue" type="button" data-say="OK" data-ink="ok" aria-label="Stamp it OK"><svg viewBox="0 0 250 232" aria-hidden="true"><circle cx="125" cy="42" r="40" fill="#8a5a33"/><circle cx="113" cy="30" r="13" fill="#b98556"/><path d="M106 76h38l12 66H94z" fill="#6f4526"/><rect x="24" y="138" width="202" height="76" rx="8" fill="currentColor"/><rect x="32" y="214" width="186" height="14" fill="#14181a"/><text x="125" y="193">OK</text></svg></button>
+    <button class="stamp red" type="button" data-say="Reject" data-ink="no" aria-label="Stamp it Reject"><svg viewBox="0 0 250 232" aria-hidden="true"><circle cx="125" cy="42" r="40" fill="#8a5a33"/><circle cx="113" cy="30" r="13" fill="#b98556"/><path d="M106 76h38l12 66H94z" fill="#6f4526"/><rect x="24" y="138" width="202" height="76" rx="8" fill="currentColor"/><rect x="32" y="214" width="186" height="14" fill="#14181a"/><text x="125" y="193">Reject</text></svg></button>
+    <div class="card link when w1"><img src="img/qr.svg" alt="QR code with the link to the repository"><div><b>Inspect our work</b><a href="https://github.com/artyz1200-hub/depth-estimation-anomaly-detection" target="_blank" rel="noopener">github.com/artyz1200-hub/<wbr>depth-estimation-<wbr>anomaly-detection</a><button type="button" class="open-credits">Credits</button></div></div>
+    <p class="cap credit">The input of the depth model.</p>
+  </div>
+  <aside class="note" data-sec="25">We are back at the bench with the last part. It is our own work. Good or broken? One defect found, and it is ours. The parts inspector works on what we tested. The depth report must be done again. Please inspect the rest.</aside>
+</section>
+
+</main>
+<nav id="ruler" aria-label="Scenes"></nav>
+<button id="ask" type="button" aria-label="Keys">?</button>
+<div id="notes" hidden aria-live="polite"></div>
+<div id="overview" class="over" hidden></div>
+<div id="credits" class="over" hidden>
+  <h2>Credits</h2>
+  <p><b>Project and presentation:</b> Artur Zavistovskyi, 2026. Code: MIT licence.</p>
+  <p><b>Product photos and defect marks:</b> <a href="https://www.mvtec.com/company/research/datasets/mvtec-ad" target="_blank" rel="noopener">MVTec AD</a>, Bergmann, Fauser, Sattlegger, Steger (CVPR 2019), and Bergmann, Batzner, Fauser, Sattlegger, Steger (IJCV 2021). <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Changed: cut out of the project figure, enlarged, drawn as relief. The changed pictures keep the same licence.</p>
+  <p><b>Depth:</b> <a href="https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2" target="_blank" rel="noopener">NYU Depth V2</a>, Silberman, Hoiem, Kohli, Fergus (ECCV 2012), used for the test. None of its photos or sensor maps are shown, only the black input frames.</p>
+  <p><b>Models:</b> DINOv2 Small and Depth Anything V2 Small, both Apache 2.0.</p>
+  <p><b>Fonts:</b> Big Shoulders Stencil and Barlow, SIL Open Font License 1.1.</p>
+  <p><b>Relief:</b> heights are read back from the colours of the saved figure. The map is placed on the central part of the photo that the model really sees.</p>
+  <button type="button">Close</button>
+</div>
+<div id="help" class="over" hidden><p><b>→ or Space</b> next, <b>←</b> back. On a phone: tap or swipe.</p><p><b>F</b> full screen, <b>O</b> all scenes, <b>N</b> speaker notes, <b>C</b> credits, <b>?</b> this page, <b>Esc</b> close.</p></div>
+<script src="js/core.js"></script>
+<script src="data/numbers.js"></script>
+<script src="data/parts.js"></script>
+<script src="data/depth.js"></script>
+<script src="js/relief.js"></script>
+<script src="js/scenes.js"></script>
+</body>
+</html>
