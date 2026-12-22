@@ -1,5 +1,19 @@
 # Visual Context Foundation Models: Monocular Depth Estimation & Zero-Shot Anomaly Detection
 
+<p align="center">
+  <a href="https://artyz1200-hub.github.io/depth-estimation-anomaly-detection/presentation/"><img src="docs/presentation/img/button.svg" alt="Open the presentation" height="56"></a>
+</p>
+
+<p align="center">
+  <a href="https://artyz1200-hub.github.io/depth-estimation-anomaly-detection/presentation/"><img src="docs/presentation/cover.jpg" alt="A photo of a bottle with a cord inside. The squares that do not match good bottles stand up." width="820"></a>
+</p>
+
+<p align="center">
+  <b>Inspect the Inspector</b>: an interactive talk about this project, about 8 minutes.<br>
+  <sub>Product photo: MVTec AD, CC BY-NC-SA 4.0</sub>
+</p>
+
+
 This repository explores the practical deployment of state-of-the-art vision foundation models for downstream tasks without explicit supervised fine-tuning. The project is split into two major computer vision tracks:
 1. **Monocular Depth Estimation** using `Depth-Anything-V2-Small` on the NYU-Depth-v2 dataset.
 2. **Unsupervised Zero-Shot Anomaly Detection** using frozen `DINOv2-Small` patch embeddings on the MVTec-AD industrial dataset.
@@ -175,6 +189,18 @@ In 5 of these 6 defective examples the hottest point lies inside the true defect
 
 ---
 
+
+## 📁 Repository Contents
+
+| Path | What it is |
+| --- | --- |
+| `visual_context_applications.ipynb` | Both experiments |
+| `photos/` | Result figures |
+| `docs/presentation/` | The interactive presentation. Open `index.html` in a browser, no internet needed |
+| `scripts/build_presentation.py` | Collects the numbers and pictures for the presentation |
+| `tests/test_presentation.py` | Checks that the presentation shows the numbers of the project |
+
+---
 
 ## 🚀 How to Run
 

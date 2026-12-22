@@ -45,5 +45,5 @@ Relief: the map covers only the central 224/256 of the photo, because the DINOv2
 - `img/qr.svg` was made once with segno and holds the repository address.
 
 ## Next
-- The author copies `README_SNIPPET.md` into README and switches on GitHub Pages.
+- README has the button and the cover. The author commits and switches on GitHub Pages (branch main, folder /docs).
 - After the depth fix is run: update scenes 10, 11 and 12.
